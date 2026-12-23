@@ -36,6 +36,7 @@ from pythonbuild.docker import (
 )
 from pythonbuild.downloads import DOWNLOADS
 from pythonbuild.logging import log, set_logger
+from pythonbuild.sbom import SBOM_FILENAME, create_sbom, unix_components
 from pythonbuild.utils import (
     add_env_common,
     add_licenses_to_extension_entry,
@@ -1008,6 +1009,23 @@ def build_cpython(
                 dest_path = "out/python"
 
             build_env.copy_file(fh.name, dest_path, dest_name="PYTHON.json")
+
+        sbom = create_sbom(
+            python_info,
+            entry,
+            unix_components(
+                packages,
+                python_version,
+                target_triple,
+                static="static" in parsed_build_options,
+            ),
+        )
+
+        with tempfile.NamedTemporaryFile("w") as fh:
+            json.dump(sbom, fh, sort_keys=True, indent=4)
+            fh.flush()
+
+            build_env.copy_file(fh.name, dest_path, dest_name=SBOM_FILENAME)
 
         with open(dest_archive, "wb") as fh:
             fh.write(build_env.get_output_archive("python"))

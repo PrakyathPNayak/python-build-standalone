@@ -19,6 +19,16 @@ PYTHON.json
 
     See the `PYTHON.json File` section for the format of this file.
 
+SBOM.cdx.json
+
+: Software bill of materials in [CycloneDX](https://cyclonedx.org/) JSON
+    format. Lists CPython and the third-party libraries and packages included
+    in the distribution, with their versions, licenses, source archives and the
+    identifiers used by vulnerability scanners.
+
+    It does not list compiler runtime libraries or code that the components
+    vendor themselves, such as the itcl and thread packages included with Tcl.
+
 By convention, the `build/` directory contains artifacts from building
 this distribution (object files, libraries, etc) and the `install/` directory
 contains a working, self-contained Python installation of this distribution.

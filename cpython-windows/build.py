@@ -25,6 +25,7 @@ from pythonbuild.cpython import (
     stdlib_test_annotations,
 )
 from pythonbuild.downloads import DOWNLOADS
+from pythonbuild.sbom import SBOM_FILENAME, create_sbom, installed_wheels
 from pythonbuild.utils import (
     compress_python_archive,
     create_tar_from_directory,
@@ -1732,6 +1733,31 @@ def build_cpython(
 
         with (out_dir / "python" / "PYTHON.json").open("w", encoding="utf8") as fh:
             json.dump(python_info, fh, sort_keys=True, indent=4)
+
+        components = {
+            "bzip2",
+            "libffi",
+            openssl_entry,
+            "sqlite",
+            tk_bin_entry,
+            "xz",
+            zlib_entry,
+        } | installed_wheels(python_version)
+        if zstd_archive is not None:
+            components.add("zstd")
+        if mpdecimal_archive is not None:
+            components.add("mpdecimal")
+        # Tix is only included in the Tcl/Tk 8.6 bundle.
+        if not meets_python_minimum_version(python_version, "3.14"):
+            components.add("tix")
+
+        with (out_dir / "python" / SBOM_FILENAME).open("w", encoding="utf8") as fh:
+            json.dump(
+                create_sbom(python_info, entry, components),
+                fh,
+                sort_keys=True,
+                indent=4,
+            )
 
         dest_path = BUILD / (
             f"cpython-{entry['version']}-{target_triple}-{build_options}.tar"
